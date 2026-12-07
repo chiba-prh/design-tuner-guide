@@ -44,9 +44,14 @@
   .note{margin-top:18px;font-size:13px;color:var(--sub)}
 
   /* ---------- 機能 ---------- */
-  .feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
-  .feature.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
-  .feature.rev .text{order:2}
+  /* 見出し → 動くスクショ（横幅いっぱい）→ 説明 の順に縦に並べる */
+  .feature{display:flex;flex-direction:column}
+  .feature .text{display:contents}
+  .feature .kicker{order:1}
+  .feature h2{order:2}
+  .feature .scene{order:3;width:100%;margin:14px 0 24px}
+  .feature .text > :not(.kicker):not(h2){order:4}
+  .feature .desc{max-width:none}
   .feature h2{font-size:clamp(22px,2.4vw,30px)}
   .feature ul{margin:0;padding-left:1.1em;color:var(--sub);font-size:15px}
   .feature li{margin:4px 0}
@@ -88,8 +93,6 @@
   footer a{font-weight:700}
 
   @media (max-width:860px){
-    .feature,.feature.rev{grid-template-columns:1fr;gap:20px}
-    .feature.rev .text{order:0}
     .steps,.grid{grid-template-columns:1fr}
     section{padding:52px 0}
   }
