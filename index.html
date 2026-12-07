@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design Tuner の使い方</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
   :root{
     --ink:#1f2328; --sub:#57606a; --line:#e6e8eb; --bg:#f7f6f3;
@@ -145,8 +146,8 @@
       <ul><li>まとまりは見出しをクリックで開け閉め</li><li>スライダーは <span class="key">←</span><span class="key">→</span> で1つずつ。右端まで動かすと上限が広がる</li><li>「保存」で CSS ファイルに書き込み</li></ul>
     </div>
     <div class="scene" data-frames='[
-      {"src":"img/tokens-1.jpg","cursor":[87,54.5],"caption":"日本語の大見出し（PC）を 44"},
-      {"src":"img/tokens-2.jpg","cursor":[89.5,54.5],"click":true,"caption":"→ 60 に。見出しがすぐ大きくなる","ring":[7.5,16,38,9]}
+      {"src":"img/tokens-1.jpg","cursor":[89.1,54.4],"caption":"日本語の大見出し（PC）を 44"},
+      {"src":"img/tokens-2.jpg","cursor":[89.7,54.4],"click":true,"caption":"→ 60 に。見出しがすぐ大きくなる","ring":[7.5,16,38,9]}
     ]'></div>
   </div>
 </section>
@@ -156,12 +157,14 @@
     <div class="text">
       <div class="kicker">SELECT</div>
       <h2>選択モードで選ぶ</h2>
-      <p class="desc">DevTools と同じ要領です。「選択モード」（<span class="key">Alt</span>+<span class="key">C</span>）を押して、ページ上の要素をクリック。選ぶと選択モードは自動で終わり、枠は残ります。</p>
-      <ul><li>「親要素を選ぶ／子要素を選ぶ」で一段ずつ移動</li><li>「この要素だけ／同じ種類すべて」「PC・SP共通／PCだけ／SPだけ」を切り替え</li><li>「選択解除」または <span class="key">Esc</span> で外す</li></ul>
+      <p class="desc">パネルの「選択モード」（<span class="key">Alt</span>+<span class="key">C</span>）を押して、ページ上の要素をクリック。選んだ要素は、AI への指示欄に【家】のような短い呼び名で入ります。「【家】をもう少し小さく」と続けて書くだけで、どこを直したいかが AI に伝わります。</p>
+      <ul><li>選んだあとも選択モードは続くので、別の要素をクリックしてすぐ選び直せる（終えるときはもう一度ボタンか <span class="key">Esc</span>）</li><li>「親要素を選ぶ／子要素を選ぶ」で一段ずつ移動</li><li>「この要素だけ／同じ種類すべて」「PC・SP共通／PCだけ／SPだけ」を切り替え</li><li>「選択解除」または <span class="key">Esc</span> で外す</li></ul>
     </div>
     <div class="scene" data-frames='[
-      {"src":"img/select-1.jpg","cursor":[29,19],"caption":"カーソルを重ねると点線の枠"},
-      {"src":"img/select-2.jpg","cursor":[29,19],"click":true,"caption":"クリックで選択。パネルに調整項目が並ぶ"}
+      {"src":"img/pick-1.jpg","cursor":[84.6,11.6],"click":true,"caption":"パネルの「選択モード」を押す"},
+      {"src":"img/pick-2.jpg","cursor":[76.8,20.4],"caption":"カーソルを重ねると点線の枠"},
+      {"src":"img/pick-3.jpg","cursor":[76.8,20.4],"click":true,"caption":"クリックで選択。指示欄に【家】と入る","ring":[82.2,62.6,7.2,2.4]},
+      {"src":"img/pick-4.jpg","cursor":[96.4,75.3],"caption":"「【家】を…」と続けて書くだけで、どこのことか AI に伝わる","ring":[82.2,65.4,12.6,2.4]}
     ]'></div>
   </div>
 </section>
