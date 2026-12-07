@@ -81,6 +81,9 @@
   .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
   .card h3{margin:0 0 4px;font-size:15px}
   .card p{margin:0;font-size:13px;color:var(--sub)}
+  .ai-steps{margin:0;padding-left:1.4em;font-size:15px}
+  .ai-steps li{margin:0 0 12px}
+  .ai-steps code,.note code{font:13px Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px;word-break:break-all}
   footer{padding:48px 0 64px;text-align:center;color:var(--sub);font-size:13px}
   footer a{font-weight:700}
 
@@ -113,20 +116,20 @@
 </header>
 
 <nav class="toc"><div class="wrap">
-  <a href="#start">はじめかた</a><a href="#tokens">全体の値</a><a href="#select">選ぶ</a><a href="#range">範囲選択</a><a href="#move">動かす</a><a href="#text">文章</a><a href="#ask">AI に頼む</a><a href="#status">進み具合</a><a href="#thread">スレッド</a><a href="#group">グループ</a><a href="#more">そのほか</a>
+  <a href="#start">はじめかた</a><a href="#tokens">全体の値</a><a href="#select">選ぶ</a><a href="#range">範囲選択</a><a href="#move">動かす</a><a href="#text">文章</a><a href="#ask">AI に頼む</a><a href="#status">進み具合</a><a href="#thread">スレッド</a><a href="#group">グループ</a><a href="#more">そのほか</a><a href="#for-ai">AI 向け</a>
 </div></nav>
 
 <section id="start" class="alt">
   <div class="wrap">
     <div class="kicker">GETTING STARTED</div>
     <h2>はじめかた</h2>
-    <p class="desc">道具はフォルダひとつ。あとは Claude Code に頼むだけです。</p>
+    <p class="desc">サイトの作業フォルダで開いた Claude Code に、このページの URL を送るだけ。あとは AI が準備します。</p>
     <div class="steps">
-      <div class="step"><h3>フォルダを入れる</h3><p>サイトの作業フォルダに <b>design-tuner</b> フォルダを丸ごとコピー。</p><span class="say">GitHub の URL を渡して取り込んでもらっても OK</span></div>
-      <div class="step"><h3>「導入して」</h3><p>Claude Code が CSS を読んで、調整できる値（フォント・文字サイズ・色・余白）を用意します。</p><span class="say">「design-tuner を導入して」</span></div>
-      <div class="step"><h3>「編集モード起動して」</h3><p>ブラウザでサイトが開き、パネルが出ます。AI も見張りを始め、送った指示にすぐ対応します。</p><span class="say">「編集モード起動して」</span></div>
+      <div class="step"><h3>URL を送る</h3><p>作業フォルダで開いた Claude Code に、このページの URL を貼って送ります。</p><span class="say">https://chiba-prh.github.io/design-tuner-guide/ これ使って</span></div>
+      <div class="step"><h3>AI が準備する</h3><p>AI が道具を取り込み、サイトの CSS を読んで、調整できる値（フォント・文字サイズ・色・余白）を用意します。</p><span class="say">待つだけ（数分）</span></div>
+      <div class="step"><h3>パネルが開く</h3><p>ブラウザでサイトが開き、パネルが出ます。AI も見張りを始め、送った指示にすぐ対応します。次からは「編集モード起動して」で開けます。</p><span class="say">「編集モード起動して」</span></div>
     </div>
-    <p class="note">必要なもの：Claude Code（デスクトップアプリ／ターミナル／VS Code）と Node.js。ふつうのチャット画面では使えません。</p>
+    <p class="note">必要なもの：Claude Code（デスクトップアプリ／ターミナル／VS Code）と Node.js。ふつうのチャット画面では使えません。AI 向けの手順は<a href="#for-ai">ページのいちばん下</a>にあります。</p>
   </div>
 </section>
 
@@ -287,6 +290,22 @@
       <div class="card"><h3>元に戻す</h3><p>「元に戻す」（<span class="key">Ctrl</span>+<span class="key">Z</span>）で直前の調整を取り消し。<span class="key">Ctrl</span>+<span class="key">S</span> で保存。</p></div>
       <div class="card"><h3>AI がきれいに整える</h3><p>パネルの調整は「AI への指示書」。頼めば、サイトの CSS として自然な書き方にまとめ直してくれる。</p></div>
     </div>
+  </div>
+</section>
+
+<section id="for-ai" class="alt">
+  <div class="wrap">
+    <div class="kicker">FOR AI</div>
+    <h2>AI（Claude Code）への手順</h2>
+    <p class="desc">このページの URL を渡されて「これ使って」と頼まれた AI は、次の順に進めてください。</p>
+    <ol class="ai-steps">
+      <li><b>取り込む</b>：<code>git clone --depth 1 https://github.com/chiba-prh/design-tuner</code> で一時フォルダに取得し、その中の <code>design-tuner/</code> フォルダを、今の作業フォルダ（サイトのフォルダ）の直下にコピーする。一時フォルダは消す。
+        <br>すでに <code>design-tuner/</code> がある場合は、<code>design-tuner/data/</code> だけは残して、ほかを新しい版に置き換える（更新）。git が無ければ <code>https://github.com/chiba-prh/design-tuner/archive/refs/heads/main.zip</code> を使う。</li>
+      <li><b>導入する</b>：コピーした <code>design-tuner/AI.md</code> を読み、「1. 導入」に従う（サイトの CSS から調整用の値を用意し、作業フォルダの CLAUDE.md / AGENTS.md にルールを足す）。</li>
+      <li><b>起動する</b>：同じく「2. 起動」に従い、サーバーを起動して URL を伝え、依頼の見張りを常駐させる。</li>
+      <li><b>人への報告</b>：できたことと、ブラウザで開く URL を短く伝える。</li>
+    </ol>
+    <p class="note">必要なもの：Node.js 18 以上（追加のパッケージは不要）。リポジトリ：<a href="https://github.com/chiba-prh/design-tuner">github.com/chiba-prh/design-tuner</a></p>
   </div>
 </section>
 
