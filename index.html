@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Tuner の使い方</title>
+<style>
+  :root{
+    --ink:#1f2328; --sub:#57606a; --line:#e6e8eb; --bg:#f7f6f3;
+    --blue:#1f6feb; --purple:#8250df; --orange:#e8590c; --green:#1a7f37;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI","Meiryo",system-ui,sans-serif;color:var(--ink);background:#fff;line-height:1.8;-webkit-font-smoothing:antialiased}
+  a{color:var(--blue)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ---------- ヒーロー ---------- */
+  header.hero{background:linear-gradient(180deg,#f3f0ff 0%,#fff 100%);padding:72px 0 56px;text-align:center}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--purple);background:#fff;border:1px solid #e5dbff;border-radius:999px;padding:4px 14px}
+  .hero h1{font-size:clamp(30px,4.4vw,52px);line-height:1.35;margin:18px 0 14px;letter-spacing:.02em}
+  .hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,#e5dbff 62%)}
+  .hero p.lead{font-size:clamp(15px,1.6vw,18px);color:var(--sub);margin:0 auto 34px;max-width:720px}
+  .hero .scene{max-width:980px;margin:0 auto}
+
+  /* ---------- 目次 ---------- */
+  nav.toc{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+  nav.toc a{flex:none;font-size:13px;color:var(--sub);text-decoration:none;padding:5px 12px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+  nav.toc a:hover{color:var(--blue);border-color:var(--blue)}
+
+  /* ---------- はじめかた ---------- */
+  section{padding:72px 0;border-bottom:1px solid var(--line)}
+  section.alt{background:var(--bg)}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--blue)}
+  h2{font-size:clamp(24px,2.8vw,34px);line-height:1.4;margin:6px 0 10px}
+  .desc{color:var(--sub);margin:0 0 28px;max-width:760px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+  .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 22px 20px;position:relative}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:20px;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+  .step h3{margin:6px 0 6px;font-size:17px}
+  .step p{margin:0;color:var(--sub);font-size:14px}
+  .say{display:block;margin-top:10px;background:#f6f8fa;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--ink)}
+  .note{margin-top:18px;font-size:13px;color:var(--sub)}
+
+  /* ---------- 機能 ---------- */
+  .feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center}
+  .feature.rev{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+  .feature.rev .text{order:2}
+  .feature h2{font-size:clamp(22px,2.4vw,30px)}
+  .feature ul{margin:0;padding-left:1.1em;color:var(--sub);font-size:15px}
+  .feature li{margin:4px 0}
+  .key{display:inline-block;font:12px Consolas,monospace;border:1px solid #c9ced4;border-bottom-width:2px;border-radius:5px;padding:0 6px;background:#fff;color:var(--ink);margin:0 2px}
+  .star{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--purple);border-radius:999px;padding:1px 10px;margin-left:8px;vertical-align:middle;letter-spacing:.06em}
+  .tag{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;margin-right:4px}
+  .t-ack{background:#f3f0ff;color:var(--purple)} .t-doing{background:#ddf4ff;color:#0969da} .t-wait{background:#eaeef2;color:var(--sub)} .t-done{background:#dafbe1;color:var(--green)}
+  .example{margin-top:14px;background:#fbf9ff;border:1px solid #e5dbff;border-radius:10px;padding:10px 14px;font-size:14px}
+  .example b{color:var(--purple)}
+
+  /* ---------- 動くスクショ ---------- */
+  .scene{position:relative;border-radius:14px;overflow:hidden;background:#111;box-shadow:0 20px 50px rgba(0,0,0,.16),0 0 0 1px rgba(0,0,0,.06);aspect-ratio:1544/784}
+  .scene .stage{position:absolute;inset:0;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+  .scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s ease}
+  .scene img.on{opacity:1}
+  .cursor{position:absolute;width:22px;height:22px;margin:-3px 0 0 -3px;transition:left 1s cubic-bezier(.3,.7,.2,1),top 1s cubic-bezier(.3,.7,.2,1),opacity .3s;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+  .cursor svg{width:100%;height:100%}
+  .ripple{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid var(--orange);opacity:0;z-index:2;pointer-events:none}
+  .ripple.go{animation:rip .7s ease-out}
+  @keyframes rip{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
+  .ring{position:absolute;border:3px solid var(--purple);border-radius:10px;opacity:0;z-index:2;pointer-events:none;transition:opacity .4s;box-shadow:0 0 0 9999px rgba(0,0,0,.0)}
+  .ring.on{opacity:1;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(130,80,223,.45)}50%{box-shadow:0 0 0 8px rgba(130,80,223,0)}}
+  .caption{position:absolute;left:14px;bottom:14px;z-index:4;background:rgba(17,17,17,.82);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;border-radius:8px;opacity:0;transform:translateY(6px);transition:opacity .35s,transform .35s;max-width:80%}
+  .caption.on{opacity:1;transform:none}
+  .dots{position:absolute;right:14px;bottom:16px;z-index:4;display:flex;gap:5px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.45)}
+  .dots i.on{background:#fff}
+
+  /* ---------- そのほか ---------- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card p{margin:0;font-size:13px;color:var(--sub)}
+  footer{padding:48px 0 64px;text-align:center;color:var(--sub);font-size:13px}
+  footer a{font-weight:700}
+
+  @media (max-width:860px){
+    .feature,.feature.rev{grid-template-columns:1fr;gap:20px}
+    .feature.rev .text{order:0}
+    .steps,.grid{grid-template-columns:1fr}
+    section{padding:52px 0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .scene .stage,.cursor,.scene img{transition:none}
+    .ring.on,.ripple.go{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">DESIGN TUNER</span>
+    <h1>見ながら、そのまま<em>直せる</em>。<br>あとは AI が仕上げる。</h1>
+    <p class="lead">ブラウザの上で文字の大きさ・色・余白・位置を調整して、そのまま CSS に保存。言葉で頼みたいことは、要素を選んで AI に送るだけ。どの画面幅でも崩れない形に直して返してくれます。</p>
+    <div class="scene" data-frames='[
+      {"src":"img/select-1.jpg","cursor":[29,19],"caption":"直したい所をクリック"},
+      {"src":"img/select-2.jpg","cursor":[29,19],"click":true,"caption":"選んだ要素が指示欄に入る","zoom":[1.25,60,40]},
+      {"src":"img/ask-3.jpg","cursor":[84,66],"caption":"続けて書いて「AI に送る」","zoom":[1.6,100,70]},
+      {"src":"img/status-1.jpg","ring":[81.5,19.5,16.5,9],"caption":"AI がすぐ作業を始める","zoom":[1.9,100,26]}
+    ]'></div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#start">はじめかた</a><a href="#tokens">全体の値</a><a href="#select">選ぶ</a><a href="#range">範囲選択</a><a href="#move">動かす</a><a href="#text">文章</a><a href="#ask">AI に頼む</a><a href="#status">進み具合</a><a href="#thread">スレッド</a><a href="#group">グループ</a><a href="#more">そのほか</a>
+</div></nav>
+
+<section id="start" class="alt">
+  <div class="wrap">
+    <div class="kicker">GETTING STARTED</div>
+    <h2>はじめかた</h2>
+    <p class="desc">道具はフォルダひとつ。あとは Claude Code に頼むだけです。</p>
+    <div class="steps">
+      <div class="step"><h3>フォルダを入れる</h3><p>サイトの作業フォルダに <b>design-tuner</b> フォルダを丸ごとコピー。</p><span class="say">GitHub の URL を渡して取り込んでもらっても OK</span></div>
+      <div class="step"><h3>「導入して」</h3><p>Claude Code が CSS を読んで、調整できる値（フォント・文字サイズ・色・余白）を用意します。</p><span class="say">「design-tuner を導入して」</span></div>
+      <div class="step"><h3>「編集モード起動して」</h3><p>ブラウザでサイトが開き、パネルが出ます。AI も見張りを始め、送った指示にすぐ対応します。</p><span class="say">「編集モード起動して」</span></div>
+    </div>
+    <p class="note">必要なもの：Claude Code（デスクトップアプリ／ターミナル／VS Code）と Node.js。ふつうのチャット画面では使えません。</p>
+  </div>
+</section>
+
+<section id="tokens">
+  <div class="wrap feature">
+    <div class="text">
+      <div class="kicker">TOKENS</div>
+      <h2>サイト全体の値を変える</h2>
+      <p class="desc">「全体」タブには、フォント・本文・見出しの大きさ・余白・色など、サイト共通の値が並びます。変えると、その値を使っている所がすべて一緒に変わります。</p>
+      <ul><li>まとまりは見出しをクリックで開け閉め</li><li>スライダーは <span class="key">←</span><span class="key">→</span> で1つずつ。右端まで動かすと上限が広がる</li><li>「保存」で CSS ファイルに書き込み</li></ul>
+    </div>
+    <div class="scene" data-frames='[
+      {"src":"img/tokens-1.jpg","cursor":[87,54.5],"caption":"日本語の大見出し（PC）を 44"},
+      {"src":"img/tokens-2.jpg","cursor":[89.5,54.5],"click":true,"caption":"→ 60 に。見出しがすぐ大きくなる","ring":[7.5,16,38,9]}
+    ]'></div>
+  </div>
+</section>
+
+<section id="select" class="alt">
+  <div class="wrap feature rev">
+    <div class="text">
+      <div class="kicker">SELECT</div>
+      <h2>選択モードで選ぶ</h2>
+      <p class="desc">DevTools と同じ要領です。「選択モード」（<span class="key">Alt</span>+<span class="key">C</span>）を押して、ページ上の要素をクリック。選ぶと選択モードは自動で終わり、枠は残ります。</p>
+      <ul><li>「親要素を選ぶ／子要素を選ぶ」で一段ずつ移動</li><li>「この要素だけ／同じ種類すべて」「PC・SP共通／PCだけ／SPだけ」を切り替え</li><li>「選択解除」または <span class="key">Esc</span> で外す</li></ul>
+    </div>
+    <div class="scene" data-frames='[
+      {"src":"img/select-1.jpg","cursor":[29,19],"caption":"カーソルを重ねると点線の枠"},
+      {"src":"img/select-2.jpg","cursor":[29,19],"click":true,"caption":"クリックで選択。パネルに調整項目が並ぶ","zoom":[1.35,70,30]}
+    ]'></div>
+  </div>
+</section>
+
+<section id="range">
+  <div class="wrap feature">
+    <div class="text">
+      <div class="kicker">RANGE</div>
+      <h2>範囲でまとめて選ぶ</h2>
+      <p class="desc">「範囲選択」を押してドラッグ。四角に当たった画像とテキストだけを、まとめて選びます（セクションなど大きな要素は選びません）。</p>
+      <ul><li>まとめて文字サイズ・色・余白・位置を調整</li><li>「この範囲をグループにする」でグループとして残せる</li><li>大きなまとまりは「親要素を選ぶ」で</li></ul>
+    </div>
+    <div class="scene" data-frames='[
+      {"src":"img/range-1.jpg","cursor":[21.4,32],"caption":"ドラッグして四角で囲む"},
+      {"src":"img/range-1.jpg","cursor":[77.7,50.5],"caption":"ドラッグして四角で囲む"},
+      {"src":"img/range-2.jpg","cursor":[77.7,50.5],"click":true,"caption":"当たった 8 個をまとめて選択","zoom":[1.3,48,40]}
+    ]'></div>
+  </div>
+</section>
+
+<section id="move" class="alt">
+  <div class="wrap feature rev">
+    <div class="text">
+      <div class="kicker">MOVE</div>
+      <h2>ドラッグ・矢印キーで動かす</h2>
+      <p class="desc">選んだ要素は、そのままドラッグで動かせます。<span class="key">←</span><span class="key">→</span><span class="key">↑</span><span class="key">↓</span> で 1px、<span class="key">Shift</span> を押しながらで 10px。</p>
+      <ul><li>パネルの「元の位置からのずれ」に数字でも入る（空欄で元の位置）</li><li>保存すると、AI がどの画面幅でも崩れない形に直す</li><li>幅を広げて効かないときは、効かない原因（最大幅・狭い親）も自動で広げる</li></ul>
+    </div>
+    <div class="scene" data-frames='[
+      {"src":"img/select-2.jpg","cursor":[29,19],"caption":"選んだ見出しをつかんで"},
+      {"src":"img/move-2.jpg","cursor":[34.3,23.2],"click":true,"caption":"ドラッグ／矢印キーで移動","zoom":[1.4,30,24]}
+    ]'></div>
+  </div>
+</section>
+
+<section id="text">
+  <div class="wrap feature">
+    <div class="text">
+      <div class="kicker">TEXT</div>
+      <h2>文章をその場で書き換える</h2>
+      <p class="desc">選んだ要素をダブルクリックすると、その場で文章を編集できます。<span class="key">Enter</span> で確定、<span class="key">Shift</span>+<span class="key">Enter</span> で改行、<span class="key">Esc</span> で取り消し。</p>
+      <ul><li>確定すると HTML に直接書き込み</li><li>作りが複雑で書き込めないときは、AI が反映</li></ul>
+    </div>
+    <div class="scene" data-frames='[
+      {"src":"img/range-2.jpg","cursor":[52,18],"caption":"文章をダブルクリック"},
+      {"src":"img/text-1.jpg","cursor":[52,18],"click":true,"caption":"緑の点線の中で、そのまま書き換え","zoom":[1.7,60,18]}
+    ]'></div>
+  </div>
+</section>
+
+<section id="ask" class="alt">
+  <div class="wrap feature rev">
+    <div class="text">
+      <div class="kicker">ASK AI</div>
+      <h2>選んで、書いて、AI に送る<span class="star">おすすめ</span></h2>
+      <p class="desc">パネル下の指示欄から、どのタブでも AI に送れます。要素を選ぶと、入力欄に <b>【川と杜…】</b> のような印が入るので、そのまま続けて書くだけ。</p>
+      <ul><li>何個でも選べる（範囲選択なら【範囲8個】）</li><li>パネルで動かした・変えた保存前の値も一緒に渡るので、保存しなくていい</li><li>AI は意図をくんで、どの画面幅でも崩れない形に仕上げる</li></ul>
+      <div class="example">例：<b>【範囲2個】</b>ここを <b>【高野川…】</b> ここに揃えたい</div>
+    </div>
+    <div class="scene" data-frames='[
+      {"src":"img/select-1.jpg","cursor":[29,19],"caption":"直したい所をクリック"},
+      {"src":"img/select-2.jpg","cursor":[29,19],"click":true,"caption":"【川と杜…】が指示欄に入る","zoom":[1.9,100,64],"ring":[81.4,62.5,16,2.6]},
+      {"src":"img/ask-3.jpg","cursor":[86,67],"caption":"続けて書いて「AI に送る」","zoom":[1.9,100,67],"ring":[81.4,64.8,16.6,2.4]}
+    ]'></div>
+  </div>
+</section>
+
+<section id="status">
+  <div class="wrap feature">
+    <div class="text">
+      <div class="kicker">STATUS</div>
+      <h2>進み具合がひと目で分かる</h2>
+      <p class="desc">送った指示は、Claude Code が見張っていて数秒で動き出します。状態は札と動きで表示。</p>
+      <ul>
+        <li><span class="tag t-ack">受付済み</span>AI が受け取って確認中</li>
+        <li><span class="tag t-doing">修正中</span>AI が作業している</li>
+        <li><span class="tag t-wait">順番待ち</span>前の依頼のあとに対応</li>
+        <li><span class="tag t-done">完了</span>自動で再読み込みして反映（打ちかけの文字は残る）</li>
+      </ul>
+    </div>
+    <div class="scene" data-frames='[
+      {"src":"img/status-1.jpg","ring":[81.5,19.6,16.4,9.2],"caption":"修正中：AI が作業しています","zoom":[1.9,100,30]},
+      {"src":"img/status-1.jpg","ring":[81.5,29.6,16.4,7],"caption":"順番待ち：前の依頼が終わったら","zoom":[1.9,100,30]},
+      {"src":"img/status-2.jpg","ring":[81.5,20.6,16.4,9],"caption":"完了：AI の短い返事つき","zoom":[1.9,100,30]}
+    ]'></div>
+  </div>
+</section>
+
+<section id="thread" class="alt">
+  <div class="wrap feature rev">
+    <div class="text">
+      <div class="kicker">THREAD</div>
+      <h2>スレッドで続きを頼む</h2>
+      <p class="desc">「AI への依頼」タブの依頼を押すと、やりとりが開きます。AI の返事は 1〜2 文の短い報告。気になる所があれば、そのまま続けて頼めます。</p>
+      <ul><li>「この要素を見る」で対象にジャンプ</li><li>新しい返事には「新着」の印</li></ul>
+    </div>
+    <div class="scene" data-frames='[
+      {"src":"img/status-2.jpg","cursor":[89,24],"click":true,"caption":"依頼を押すと","zoom":[1.9,100,30]},
+      {"src":"img/thread-1.jpg","ring":[81.6,41.2,13.8,7.4],"caption":"やりとりが開く。下の欄から続きを送れる","zoom":[1.9,100,40]}
+    ]'></div>
+  </div>
+</section>
+
+<section id="group">
+  <div class="wrap feature">
+    <div class="text">
+      <div class="kicker">GROUP</div>
+      <h2>グループでまとめる</h2>
+      <p class="desc">「グループ」タブで名前を付けて追加し、ページ上をクリックして要素を集めます。編集中のグループは色で囲まれ、まとめて調整・指示できます。</p>
+      <ul><li>もう一度クリックで外す。<span class="key">Shift</span>+クリックで同じ種類すべて</li><li>要素タブの「同じグループ」からも全体を選べる</li></ul>
+    </div>
+    <div class="scene" data-frames='[
+      {"src":"img/group-1.jpg","cursor":[29,16.5],"click":true,"caption":"クリックでグループに追加"},
+      {"src":"img/group-1.jpg","cursor":[29,37],"click":true,"caption":"色で囲まれ、まとめて調整できる","zoom":[1.3,60,35]}
+    ]'></div>
+  </div>
+</section>
+
+<section id="more" class="alt">
+  <div class="wrap">
+    <div class="kicker">MORE</div>
+    <h2>そのほかの機能</h2>
+    <p class="desc">知っておくと便利なこと。</p>
+    <div class="grid">
+      <div class="card"><h3>パネルを動かす・隠す</h3><p>上の帯をドラッグで好きな位置へ（ダブルクリックで元の端）。左下の「調整」で表示／非表示。</p></div>
+      <div class="card"><h3>よく使う項目</h3><p>要素タブの上に、文字サイズ・幅・行間・元の位置からのずれ。画像を選んだときは文字の項目を出さず、幅・高さ。</p></div>
+      <div class="card"><h3>PC・SP を分けて調整</h3><p>「PCだけ／SPだけ」を選べる。最初は今の画面幅に合わせて選ばれる。</p></div>
+      <div class="card"><h3>保存と記録</h3><p>保存で CSS に書き込み、誰がいつ何を変えたかを記録。保存前のファイルはバックアップ。</p></div>
+      <div class="card"><h3>元に戻す</h3><p>「元に戻す」（<span class="key">Ctrl</span>+<span class="key">Z</span>）で直前の調整を取り消し。<span class="key">Ctrl</span>+<span class="key">S</span> で保存。</p></div>
+      <div class="card"><h3>AI がきれいに整える</h3><p>パネルの調整は「AI への指示書」。頼めば、サイトの CSS として自然な書き方にまとめ直してくれる。</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Design Tuner — <a href="https://github.com/chiba-prh/design-tuner">GitHub リポジトリ</a>（AI 向けの手順は <code>design-tuner/AI.md</code>）</p>
+  </div>
+</footer>
+
+<script>
+// 動くスクショ：画面を切り替えながら、カーソル・クリックの印・注目の枠・寄りを動かす
+(() => {
+  const CURSOR = '<svg viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.6-7.9L21 10.5z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('.scene').forEach(scene => {
+    const frames = JSON.parse(scene.dataset.frames);
+    const stage = document.createElement('div'); stage.className = 'stage';
+    const imgs = frames.map(f => { const i = new Image(); i.src = f.src; i.alt = f.caption || ''; i.loading = 'lazy'; stage.append(i); return i; });
+    const cursor = document.createElement('div'); cursor.className = 'cursor'; cursor.innerHTML = CURSOR;
+    const ripple = document.createElement('div'); ripple.className = 'ripple';
+    const ring = document.createElement('div'); ring.className = 'ring';
+    stage.append(ripple, ring, cursor);
+    const cap = document.createElement('div'); cap.className = 'caption';
+    const dots = document.createElement('div'); dots.className = 'dots';
+    frames.forEach(() => dots.append(document.createElement('i')));
+    scene.append(stage, cap, dots);
+    let n = 0;
+    const show = () => {
+      const f = frames[n];
+      // 同じ画像が続くときは、最初の1枚を表示し続ける
+      const first = frames.findIndex(g => g.src === f.src);
+      imgs.forEach((im, k) => im.classList.toggle('on', k === first));
+      const z = f.zoom || [1, 50, 50];
+      stage.style.transformOrigin = `${z[1]}% ${z[2]}%`;
+      stage.style.transform = `scale(${z[0]})`;
+      if (f.cursor) { cursor.style.opacity = 1; cursor.style.left = f.cursor[0] + '%'; cursor.style.top = f.cursor[1] + '%'; }
+      else cursor.style.opacity = 0;
+      if (f.click && f.cursor) {
+        setTimeout(() => { ripple.style.left = f.cursor[0] + '%'; ripple.style.top = f.cursor[1] + '%'; ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go'); }, 650);
+      }
+      if (f.ring) { Object.assign(ring.style, { left: f.ring[0] + '%', top: f.ring[1] + '%', width: f.ring[2] + '%', height: f.ring[3] + '%' }); ring.classList.add('on'); }
+      else ring.classList.remove('on');
+      cap.textContent = f.caption || '';
+      cap.classList.toggle('on', !!f.caption);
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k === n));
+    };
+    show();
+    if (reduce || frames.length < 2) return;
+    let timer = null;
+    const loop = () => { timer = setTimeout(() => { n = (n + 1) % frames.length; show(); loop(); }, frames[n].hold || 2600); };
+    new IntersectionObserver(es => es.forEach(e => { clearTimeout(timer); if (e.isIntersecting) loop(); }), { threshold: .3 }).observe(scene);
+  });
+})();
+</script>
+</body>
+</html>
